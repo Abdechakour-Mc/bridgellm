@@ -4,56 +4,43 @@
 
 # BridgeLLM
 
-A small reusable API layer for running an OpenAI-compatible LLM either directly or through DeepSeek Harness.
+A small, reproducible API layer for running an OpenAI-compatible LLM either directly or through DeepSeek Harness.
 
-BridgeLLM keeps provider access simple while exposing three levels of tooling:
+BridgeLLM provides one interface for:
 
-- **Type 1 — Harness built-ins:** shell/editor tools provided by Harness.
-- **Type 2 — MCP tools:** project-specific tools exposed through Model Context Protocol.
-- **Type 3 — Cordis tools:** tools created and activated dynamically at runtime.
+- **Direct inference** — simple model calls without an agent loop.
+- **Harness execution** — sessions, reasoning, and tool use.
+- **Type 1 tools** — built-in Harness tools.
+- **Type 2 tools** — project tools exposed through MCP.
+- **Type 3 tools** — dynamic tools created at runtime through Cordis.
 
-## Architecture
+For the full system design, request paths, tool architecture, session model, Cordis lifecycle, and reproducible runtime layout, see **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
-```text
-Application
-    |
-    v
-BridgeLLM
-    |
-    +-- /v1/direct ---------> OpenAI-compatible LLM
-    |
-    +-- /v1/harness --------> DeepSeek Harness
-                                |
-                                +-- Type 1: built-ins
-                                +-- Type 2: MCP
-                                +-- Type 3: Cordis
-```
-
-## Setup
+## Quick start
 
 ### Requirements
 
-Current reproducible setup targets **Linux x86_64**.
+The current reproducible setup targets **Linux x86_64**.
 
 You need:
 
-- the pinned Python version listed in `versions.env`
-- `git`, `curl`, `tar`, and `sha256sum`
-- an OpenAI-compatible LLM endpoint
+- the pinned Python version listed in `versions.env`;
+- `git`, `curl`, `tar`, and `sha256sum`;
+- an OpenAI-compatible LLM endpoint.
 
-Node, pnpm, DeepSeek Harness source, the Harness runtime, and Python dependencies are installed/built from pinned versions by `setup.sh`.
+Node, pnpm, DeepSeek Harness source, the Harness runtime, and Python dependencies are installed or built automatically by `setup.sh`.
 
 ### Install
 
 ```bash
-git clone https://github.com/Abdechakour-Mc/bridgellm.git bridgellm
+git clone https://github.com/Abdechakour-Mc/bridgellm.git
 cd bridgellm
 bash setup.sh
 ```
 
 On first setup, `.env` is created from `.env.example`.
 
-Configure your model endpoint if necessary:
+Configure your model endpoint if needed:
 
 ```env
 LLM_PROVIDER=custom
@@ -83,7 +70,7 @@ curl http://127.0.0.1:8080/health
 
 ## API
 
-### Direct LLM call
+### Direct inference
 
 ```bash
 curl http://127.0.0.1:8080/v1/direct \
@@ -94,7 +81,7 @@ curl http://127.0.0.1:8080/v1/direct \
   }'
 ```
 
-### Harness call
+### Harness
 
 ```bash
 curl http://127.0.0.1:8080/v1/harness \
@@ -107,7 +94,7 @@ curl http://127.0.0.1:8080/v1/harness \
 
 Harness responses include a `session_id`. Reuse it to continue the same session.
 
-### MCP tool
+### MCP tools
 
 The included demo MCP server provides `get_order_status`:
 
@@ -122,7 +109,7 @@ curl http://127.0.0.1:8080/v1/harness \
 
 ### Dynamic Cordis tools
 
-BridgeLLM exposes structured endpoints for Type 3 tooling:
+BridgeLLM exposes structured endpoints for runtime-created Type 3 tools:
 
 ```text
 GET  /v1/tools
@@ -132,42 +119,52 @@ POST /v1/tools/stop
 POST /v1/tools/undefine
 ```
 
-A dynamic tool is created with `/v1/tools/define`, activated with `/v1/tools/run`, and then becomes available to Harness in that session.
+A tool is defined, activated, and then becomes model-visible inside its Harness session.
 
-## Reasoning
+See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the full Type 3 lifecycle.
 
-`reasoning` is optional. When omitted, BridgeLLM lets the configured provider/model use its default.
+## Reasoning and sessions
 
-When a Harness session is created with an explicit reasoning level, that session keeps the same level for its lifetime.
+`reasoning` is optional. When omitted, the configured model/provider uses its default.
+
+A Harness session keeps the reasoning mode it started with. Dynamic Cordis tools are also tied to their active Harness session/runtime context.
 
 ## Reproducibility
 
-BridgeLLM pins the environment that was tested end-to-end:
+BridgeLLM reconstructs the tested environment from pinned inputs:
 
-- `versions.env` — Python, Node, pnpm, Harness repository and exact Harness commit
-- `requirements.lock` — exact Python package versions
-- Harness dependencies — installed with its committed pnpm lockfile
-- `.runtime/` — generated locally from the pinned Harness source
+- `versions.env` — Python, Node, pnpm, Harness repository, and exact Harness commit;
+- `requirements.lock` — exact Python package versions;
+- Harness's committed pnpm lockfile;
+- `.runtime/` — built locally from the pinned Harness source.
 
-Generated dependencies and runtime artifacts are intentionally not committed; `setup.sh` reconstructs them.
+Generated dependencies and runtime artifacts are not committed.
 
 ## Project layout
 
 ```text
 bridgellm/
-├── app/                 # BridgeLLM API and runners
-├── harness/             # Harness/Cordis configuration
-├── tools/               # MCP tools
-├── workspace/           # Harness workspace
-├── setup.sh             # Reproducible bootstrap
-├── run.sh               # Start the API
-├── versions.env         # Toolchain + Harness pins
-├── requirements.lock    # Python lockfile
-└── .env.example         # Runtime configuration example
+├── app/
+├── assets/
+├── harness/
+├── tools/
+├── workspace/
+├── ARCHITECTURE.md
+├── README.md
+├── setup.sh
+├── run.sh
+├── versions.env
+├── requirements.lock
+└── .env.example
 ```
 
-## Current status
+## Documentation
 
-**v1 core is complete and working:** direct calls, Harness sessions, reasoning passthrough, Type 1 tools, MCP Type 2 tools, Cordis Type 3 tools, and reproducible local setup.
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** — architecture, execution paths, Type 1/2/3 tooling, sessions, Cordis lifecycle, runtime composition, and reproducibility.
+- **README.md** — installation, configuration, and common API usage.
 
-Dynamic Cordis tools are runtime/session scoped. Durable recreation across service restarts can be added later if needed.
+## Status
+
+**BridgeLLM v1 core is complete:** direct inference, Harness sessions, reasoning passthrough, Type 1 tools, MCP Type 2 tools, Cordis Type 3 tools, structured Type 3 REST endpoints, and reproducible local setup.
+
+Dynamic Cordis tools are currently runtime/session scoped. Durable recreation across service restarts can be added as a future enhancement.
