@@ -46,7 +46,7 @@ Node, pnpm, DeepSeek Harness source, the Harness runtime, and Python dependencie
 ### Install
 
 ```bash
-git clone <your-repository-url> bridgellm
+git clone https://github.com/Abdechakour-Mc/bridgellm.git bridgellm
 cd bridgellm
 bash setup.sh
 ```
