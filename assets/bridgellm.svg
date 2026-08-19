@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">BridgeLLM</title>
+  <desc id="desc">A minimal bridge connecting an application endpoint to an LLM endpoint, with three tool nodes below.</desc>
+
+  <rect width="256" height="256" rx="52" fill="#0B1020"/>
+
+  <!-- Endpoints -->
+  <rect x="34" y="78" width="38" height="38" rx="10" fill="#F8FAFC"/>
+  <circle cx="203" cy="97" r="20" fill="#5EEAD4"/>
+
+  <!-- Bridge deck -->
+  <path d="M72 97H183" fill="none" stroke="#F8FAFC" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Bridge supports / middle layer -->
+  <path d="M91 97C101 66 118 52 128 52C138 52 155 66 165 97" fill="none" stroke="#5EEAD4" stroke-width="10" stroke-linecap="round"/>
+  <path d="M104 103V150M152 103V150" fill="none" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round"/>
+  <path d="M91 151H165" fill="none" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Three tool layers -->
+  <circle cx="104" cy="184" r="9" fill="#F8FAFC"/>
+  <circle cx="128" cy="184" r="9" fill="#5EEAD4"/>
+  <circle cx="152" cy="184" r="9" fill="#F8FAFC"/>
+</svg>
