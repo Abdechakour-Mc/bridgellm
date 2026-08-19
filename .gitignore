@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local configuration
+.env
+
+# BridgeLLM generated runtime
+.runtime/
+
+# Downloaded/build toolchain
+.toolchain/
+
+# Vendored source reconstructed by setup.sh
+.vendor/
+
+# Harness sessions
+.sessions/
+
+# Workspace contents
+workspace/*
+
+# Keep workspace directory in Git
+!workspace/.gitkeep
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

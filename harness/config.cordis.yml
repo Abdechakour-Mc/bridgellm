@@ -1,0 +1,172 @@
+- id: sdk-jsonrpc-server
+  name: '@deepseek-ai/dsh-sdk-jsonrpc-server'
+  config:
+    maxTokensAsSuccess: false
+
+
+# ---------------------------------------------------------
+# LLM
+# ---------------------------------------------------------
+
+- id: llm
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  config:
+    providers:
+
+      openai:
+        apiKeyEnv: BRIDGELLM_LLM_API_KEY
+        baseURL: !!js process.env.BRIDGELLM_LLM_BASE_URL
+        reasoning: !!js process.env.BRIDGELLM_REASONING || undefined
+
+
+      deepseek:
+        apiKeyEnv: BRIDGELLM_LLM_API_KEY
+        baseURL: !!js process.env.BRIDGELLM_LLM_BASE_URL
+        reasoning: !!js process.env.BRIDGELLM_REASONING || undefined
+
+
+      custom:
+        displayName: Custom OpenAI-Compatible
+
+        apiKeyEnv: BRIDGELLM_LLM_API_KEY
+        api: openai-completions
+        baseURL: !!js process.env.BRIDGELLM_LLM_BASE_URL
+
+        reasoning: !!js process.env.BRIDGELLM_REASONING || undefined
+
+        compat:
+          supportsDeveloperRole: false
+          supportsReasoningEffort: true
+          maxTokensField: max_tokens
+
+        models:
+          - id: !!js process.env.DSH_MODEL
+
+            contextWindow: !!js Number(process.env.DSH_CONTEXT_WINDOW)
+
+            maxTokens: !!js Number(process.env.DSH_MAX_TOKENS)
+
+            reasoningEfforts:
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+              xhigh: xhigh
+              max: max
+
+
+# ---------------------------------------------------------
+# Local runtime
+# ---------------------------------------------------------
+
+- id: sandbox
+  name: '@deepseek-ai/dsh-sandbox-local'
+
+
+- id: sandbox-policy
+  name: '@deepseek-ai/dsh-sandbox-policy'
+  config:
+    mode: danger-full-access
+    workspaceRoot: !!js process.env.DSH_CWD
+
+
+- id: subprocess
+  name: '@deepseek-ai/dsh-subprocess-local'
+
+
+- id: pty
+  name: '@deepseek-ai/dsh-terminal'
+
+
+- id: terminal-bash
+  name: '@deepseek-ai/dsh-terminal-bash'
+
+
+- id: fs-local
+  name: '@deepseek-ai/dsh-fs-local'
+  config:
+    cwd: !!js process.env.DSH_CWD
+
+
+# ---------------------------------------------------------
+# Agent
+# ---------------------------------------------------------
+
+- id: agent-spine
+  name: '@deepseek-ai/dsh-agent-spine-demo'
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: false
+
+    persona: !!js process.env.DSH_SYSTEM_PROMPT
+
+    workspaceContext: false
+
+    skills:
+      enabled: false
+
+    toolBash: false
+    toolJobs: false
+
+
+# ---------------------------------------------------------
+# Built-in tools
+# ---------------------------------------------------------
+
+- id: bash
+  name: '@deepseek-ai/dsh-tool-bash-persistent'
+
+
+- id: editor
+  name: '@deepseek-ai/dsh-tool-str-replace-editor'
+
+
+# ---------------------------------------------------------
+# Type 2: project tools via MCP
+# ---------------------------------------------------------
+
+- id: mcp-demo
+  name: '@deepseek-ai/dsh-mcp-client'
+  config:
+    serverName: demo
+
+    transport: stdio
+
+    command: !!js process.env.BRIDGELLM_MCP_PYTHON
+
+    args:
+      - !!js process.env.BRIDGELLM_MCP_SERVER
+
+    env: {}
+
+    cwd: !!js process.env.DSH_CWD
+
+    toolCallTimeoutMs: 30000
+
+    failOnStartupError: true
+
+    reconnect:
+      enabled: false
+
+
+# ---------------------------------------------------------
+# Type 3: dynamic Cordis tools
+# ---------------------------------------------------------
+
+- id: cordis-host-runner
+  name: '@deepseek-ai/dsh-cordis-host-runner'
+
+
+- id: tool-cordis
+  name: '@deepseek-ai/dsh-tool-cordis'
+
+
+# ---------------------------------------------------------
+# Sessions
+# ---------------------------------------------------------
+
+- id: sessions
+  name: '@deepseek-ai/dsh-session-persistence-jsonl'
+  config:
+    root: !!js process.env.DSH_SESSION_ROOT
+    compression: none
